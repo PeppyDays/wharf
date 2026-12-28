@@ -1,0 +1,40 @@
+[package]
+name = "wharf"
+version = "0.0.1"
+edition = "2024"
+
+[dependencies]
+crossterm = "0.29"
+ratatui = "0.30"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+
+# Error handling
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+
+# Development leftovers
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+
+# Terminal output
+print_stdout = "warn"
+print_stderr = "warn"
+
+# Code quality
+clone_on_ref_ptr = "warn"
+redundant_clone = "warn"
+use_self = "warn"
+explicit_iter_loop = "warn"
+
+# Pedantic exceptions
+module_name_repetitions = "allow"
+must_use_candidate = "allow"

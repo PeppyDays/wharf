@@ -1,0 +1,73 @@
+version: "3"
+
+vars:
+  COMMITLINT: npx --yes @commitlint/cli@19.8.1
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  install:
+    desc: Install missing development tools on macOS with Homebrew
+    preconditions:
+      - sh: '[ "$(uname -s)" = Darwin ] && command -v brew >/dev/null'
+        msg: This task requires macOS and Homebrew.
+    cmds:
+      - command -v rustup >/dev/null || brew install rustup
+      - command -v cargo-nextest >/dev/null || brew install cargo-nextest
+      - command -v npx >/dev/null || brew install node
+      - rustup toolchain install stable --profile minimal --component clippy --no-update
+      - rustup toolchain install nightly --profile minimal --component rustfmt --no-update
+      - "{{.COMMITLINT}} --version"
+      - rustup run stable cargo fetch --locked
+
+  run:
+    desc: Run Wharf in the terminal
+    interactive: true
+    cmds:
+      - rustup run stable cargo run --locked
+
+  ci:
+    desc: Run all Rust CI checks
+    cmds:
+      - task: fmt:check
+      - task: lint
+      - task: test
+
+  fmt:
+    desc: Format Rust sources
+    cmds:
+      - rustup run nightly cargo fmt --all
+
+  fmt:check:
+    desc: Check Rust formatting without writing files
+    cmds:
+      - rustup run nightly cargo fmt --all -- --check
+
+  lint:
+    desc: Run Clippy and reject warnings
+    cmds:
+      - rustup run stable cargo clippy --locked --all-targets -- -D warnings
+
+  test:
+    desc: Run all Rust tests
+    cmds:
+      - rustup run stable cargo nextest run --locked --all-targets
+
+  commits:
+    desc: Check commit messages since BASE (default origin/main)
+    env:
+      BASE_REF: '{{.BASE | default "origin/main"}}'
+    cmds:
+      - '{{.COMMITLINT}} --from "$BASE_REF" --to HEAD --verbose'
+
+  title:
+    desc: Check a proposed PR title
+    requires:
+      vars: [TITLE]
+    env:
+      PR_TITLE: "{{.TITLE}}"
+    cmds:
+      - printf '%s\n' "$PR_TITLE" | {{.COMMITLINT}} --verbose
