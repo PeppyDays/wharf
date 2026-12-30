@@ -15,13 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Set up stable Rust
-        run: |
-          rustup toolchain install stable --profile minimal --component clippy
-          rustup override set stable
-      - name: Install nightly rustfmt
-        run: rustup toolchain install nightly --profile minimal --component rustfmt
       - uses: go-task/setup-task@v2
+      - name: Install pinned Rust toolchains
+        run: task toolchains
       - uses: taiki-e/install-action@nextest
       - run: task ci
 

@@ -18,16 +18,21 @@ tasks:
       - command -v rustup >/dev/null || brew install rustup
       - command -v cargo-nextest >/dev/null || brew install cargo-nextest
       - command -v npx >/dev/null || brew install node
-      - rustup toolchain install stable --profile minimal --component clippy --no-update
-      - rustup toolchain install nightly --profile minimal --component rustfmt --no-update
+      - task: toolchains
       - "{{.COMMITLINT}} --version"
-      - rustup run stable cargo fetch --locked
+      - cargo fetch --locked
+
+  toolchains:
+    desc: Install the pinned Rust toolchains
+    cmds:
+      - rustup toolchain install
+      - rustup toolchain install nightly --profile minimal --component rustfmt
 
   run:
     desc: Run Wharf in the terminal
     interactive: true
     cmds:
-      - rustup run stable cargo run --locked
+      - cargo run --locked
 
   ci:
     desc: Run all Rust CI checks
@@ -49,12 +54,12 @@ tasks:
   lint:
     desc: Run Clippy and reject warnings
     cmds:
-      - rustup run stable cargo clippy --locked --all-targets -- -D warnings
+      - cargo clippy --locked --all-targets -- -D warnings
 
   test:
     desc: Run all Rust tests
     cmds:
-      - rustup run stable cargo nextest run --locked --all-targets
+      - cargo nextest run --locked --all-targets
 
   commits:
     desc: Check commit messages since BASE (default origin/main)
