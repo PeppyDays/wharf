@@ -1,7 +1,7 @@
 version: "3"
 
 vars:
-  COMMITLINT: npx --yes @commitlint/cli@19.8.1
+  COMMITLINT: npx --yes @commitlint/cli@21.3.0
 
 tasks:
   default:
